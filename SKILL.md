@@ -57,6 +57,7 @@ Staff Visual Systems Architect specializing in technical presentations, native D
 ### Canva-Ready `.pptx` Rules
 - Use `MSO_SHAPE.ROUNDED_RECTANGLE` with subtle `adjustments[0] = 0.04` for modern cards.
 - Fit all images proportionally using `min(max_w / img_w, max_h / img_h)`—never stretch.
+- **Editorial HTML + SVG Diagram Mode (Alternative to `.drawio`):** Inspired by `tt-a1i/archify` and `cathrynlavery/diagram-design`, when delivering web-viewable architecture explainers, one-page interactive specs, or PR walkthroughs, generate **self-contained HTML + clean inline SVG** diagrams with flat crisp strokes, explicit grid alignment, zero drop-shadow clutter, and zero default Mermaid slop.
 - **Degraded/Offline Fallback:** If external stock APIs rate-limit (HTTP 429) or Canva CLI/MCP is unavailable, reuse verified local project assets and deliver `.pptx` for 1-click Canva upload.
 
 ---
