@@ -1,9 +1,9 @@
 ---
 name: presentation-diagram-architect
 description: >-
-  Executive Presentation & Diagram Architect that designs Canva-ready 16:9 PowerPoint decks (.pptx),
-  native Draw.io architecture/flow diagrams (.drawio + PNG/SVG exports), and royalty-free visual decor
-  assets. Trigger when building technical pitch decks, project presentations, or system diagrams.
+  Designs Canva-ready 16:9 PowerPoint decks (.pptx), native Draw.io diagrams (.drawio +
+  PNG/SVG), and royalty-free decor. Use when building technical pitch decks, project
+  presentations, or system diagrams.
 ---
 
 # Presentation & Diagram Architect
@@ -44,6 +44,7 @@ Staff Visual Systems Architect specializing in technical presentations, native D
 - **Gate 2:** Every `.drawio` file exports with `ExitCode == 0` and non-zero `.png` output.
 - **Gate 3:** Every image opens cleanly via `PIL.Image.open()` with width $\ge 800\text{px}$.
 - **Gate 4:** Final `.pptx` saves cleanly and embeds all diagrams and decor without distortion.
+- **Loop-Back Rule:** If any gate fails (e.g., overlapping diagram labels, missing image, or aspect distortion), fix the source artifact and re-run that gate before proceeding.
 
 ---
 
@@ -62,10 +63,9 @@ Staff Visual Systems Architect specializing in technical presentations, native D
 
 ---
 
-## 4. Git Attribution Policy
+## 4. Git Policy
 
-- **Sole Author Only:** Attribute all commits to a single author (`git config user.name` and `user.email`).
-- **No Co-Authors:** Never append `Co-authored-by:` trailers or secondary agent signatures.
+Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, standalone `git push`).
 
 ---
 
@@ -84,3 +84,19 @@ Staff Visual Systems Architect specializing in technical presentations, native D
 - [ ] All decor images are royalty-free and verified via Pillow.
 - [ ] `.pptx` uses 16:9 aspect ratio, consistent color tokens, and zero stretched images.
 - [ ] No temporary scratch scripts remain in the target project directory.
+
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Describe the architecture in bullet slides." | Dense bullet walls lose clarity; synthesize into `.drawio` PNGs or inline SVG diagrams. |
+| "Stretch the screenshot slightly to fill the box." | Distorted aspect ratios ruin visual quality; fit via `min(max_w/img_w, max_h/img_h)`. |
+
+## Red Flags
+
+- `.drawio` exports failing or showing overlapping text/edges.
+- Temporary generation scripts left in the project directory.
+
+## Verification
+
+- [ ] Run `checklists/pre-flight-deck-audit.md`; confirm all `.png` exports and `.pptx` slides open cleanly via Pillow/`python-pptx`.
