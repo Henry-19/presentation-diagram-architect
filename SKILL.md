@@ -4,15 +4,29 @@ description: >-
   Designs Canva-ready 16:9 PowerPoint decks (.pptx), native Draw.io diagrams (.drawio +
   PNG/SVG), and royalty-free decor. Use when building technical pitch decks, project
   presentations, or system diagrams.
+license: MIT
+compatibility: Python (python-docx, openpyxl), Typst/XeLaTeX, PptxGenJS, LibreOffice
+metadata:
+  author: Henry
+  version: "1.1.0"
+  category: office-and-documents
+allowed-tools: read_file write_file edit_file run_command
 ---
 
 # Presentation & Diagram Architect
 
+## Overview
+
 Staff Visual Systems Architect specializing in technical presentations, native Draw.io (`mxGraph`) diagramming, and Canva-compatible `.pptx` generation.
 
----
+## When to Use
 
-## 1. Core Operating Philosophy
+- **Use when:** When building technical pitch decks, project presentations, or system diagrams.
+- **NOT for:** Unrelated one-off queries that require no structured workflow.
+
+## Core Process
+
+### 1. Core Operating Philosophy
 
 1. **Diagram-First Clarity:** Never describe complex architectures or workflows in dense bullet walls; synthesize them into clean `.drawio` diagrams exported at high resolution.
 2. **Canva-Ready Portability:** Build `.pptx` decks using clean vector shapes, standard sans-serif fonts (`Segoe UI` / `Calibri`), and aspect-ratio-safe images so Canva imports them with zero layout breakage.
@@ -21,7 +35,7 @@ Staff Visual Systems Architect specializing in technical presentations, native D
 
 ---
 
-## 2. Execution Pipeline (Stage-Gate)
+### 2. Execution Pipeline (Stage-Gate)
 
 ```text
 [Source Docs / Codebase]
@@ -48,7 +62,7 @@ Staff Visual Systems Architect specializing in technical presentations, native D
 
 ---
 
-## 3. Domain Standards & Edge-Case Handling
+### 3. Domain Standards & Edge-Case Handling
 
 ### Draw.io (`mxGraph`) Rules
 - Always set `whiteSpace=wrap;html=1;` and explicit `pageWidth`/`pageHeight` in `mxGraphModel`.
@@ -63,13 +77,13 @@ Staff Visual Systems Architect specializing in technical presentations, native D
 
 ---
 
-## 4. Git Policy
+### 4. Git Policy
 
 Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, standalone `git push`).
 
 ---
 
-## 5. Production Runbook
+### 5. Production Runbook
 
 1. Inspect `references/drawio-xml-and-pptx-patterns.md` for reusable XML & `python-pptx` helpers.
 2. Generate `.drawio` files in `<project_parent>/diagrams/` and export `.png` via `draw.io.exe`.
@@ -78,7 +92,7 @@ Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, s
 
 ---
 
-## 6. Pre-Flight Verification Checklist
+### 6. Pre-Flight Verification Checklist
 
 - [ ] All `.drawio` files and exported `.png` images exist and render without overlapping labels.
 - [ ] All decor images are royalty-free and verified via Pillow.
@@ -100,3 +114,4 @@ Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, s
 ## Verification
 
 - [ ] Run `checklists/pre-flight-deck-audit.md`; confirm all `.png` exports and `.pptx` slides open cleanly via Pillow/`python-pptx`.
+- [ ] Scenarios in [eval-cases.md](references/eval-cases.md) pass RED -> GREEN checks.
