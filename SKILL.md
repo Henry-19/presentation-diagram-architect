@@ -1,14 +1,15 @@
 ---
 name: presentation-diagram-architect
 description: >-
-  Designs Canva-ready 16:9 PowerPoint decks (.pptx), native Draw.io diagrams (.drawio +
-  PNG/SVG), and royalty-free decor. Use when building technical pitch decks, project
+  Designs editorial Canva-ready 16:9 PowerPoint decks (.pptx) from Canva templates or
+  visual references (ref-to-pptx), native Draw.io diagrams (.drawio + PNG/SVG), and
+  visual render QA contact sheets. Use when building technical pitch decks, project
   presentations, or system diagrams.
 license: MIT
-compatibility: Python (python-docx, openpyxl), Typst/XeLaTeX, PptxGenJS, LibreOffice
+compatibility: Python (python-pptx, Pillow), Microsoft PowerPoint COM or LibreOffice, PptxGenJS, Draw.io CLI, Canva MCP
 metadata:
   author: Henry
-  version: "1.1.0"
+  version: "2.0.0"
   category: office-and-documents
 allowed-tools: read_file write_file edit_file run_command
 ---
@@ -17,101 +18,53 @@ allowed-tools: read_file write_file edit_file run_command
 
 ## Overview
 
-Staff Visual Systems Architect specializing in technical presentations, native Draw.io (`mxGraph`) diagramming, and Canva-compatible `.pptx` generation.
+Transforms Canva templates, visual design references (`ref-to-pptx`), or raw specs into cohesive, agency-grade 16:9 `.pptx` decks and `.drawio` architecture diagrams—verified through deterministic geometry audits and real rendered `contact_sheet.png` visual inspection.
+
+Follow `references/shared/git-policy.md` for commits. See [canva-and-ref-to-pptx-archetypes.md](references/canva-and-ref-to-pptx-archetypes.md), [drawio-xml-and-pptx-patterns.md](references/drawio-xml-and-pptx-patterns.md), [pre-flight-deck-audit.md](checklists/pre-flight-deck-audit.md), and [eval-cases.md](references/eval-cases.md).
 
 ## When to Use
 
-- **Use when:** When building technical pitch decks, project presentations, or system diagrams.
-- **NOT for:** Unrelated one-off queries that require no structured workflow.
+- **Use when:** Building pitch decks, client/corporate presentations, Canva-template `.pptx` decks, `ref-to-pptx` visual clones, or `.drawio`/SVG architecture diagrams.
+- **NOT for:** Pure K-12 Công văn 5512 lesson plans (use `k12-curriculum-knowledge-architect`) or Word/PDF papers (`docx-math-typesetter`, `pdf-academic-typesetter`).
 
 ## Core Process
 
-### 1. Core Operating Philosophy
+### Gate 1: Reference / Canva Template Deconstruction
+Choose the matching mode in [canva-and-ref-to-pptx-archetypes.md](references/canva-and-ref-to-pptx-archetypes.md):
+- **Mode A (Live Canva):** Use `canva-agent-guide`, `canva-autofill`, or `canva-edit-design` directly on Canva links/Brand Templates.
+- **Mode B (Canva/Existing `.pptx` Cloning):** Run `python scripts/inspect_pptx_template.py <tpl.pptx> --json` to extract exact coordinates, `est_max_chars`, fonts, and colors. Duplicate slides with `clone_template_slide()` so original vector art and backgrounds stay 100% intact.
+- **Mode C (`ref-to-pptx` Visual Reference):** Extract `60-30-10` palette, typography pairing, and card geometry from reference images/PDFs; never fall back to default Office blue (`#4472C4`).
 
-1. **Diagram-First Clarity:** Never describe complex architectures or workflows in dense bullet walls; synthesize them into clean `.drawio` diagrams exported at high resolution.
-2. **Canva-Ready Portability:** Build `.pptx` decks using clean vector shapes, standard sans-serif fonts (`Segoe UI` / `Calibri`), and aspect-ratio-safe images so Canva imports them with zero layout breakage.
-3. **Visual Hierarchy & Breathing Room:** Enforce a strict 16:9 canvas ($13.333 \times 7.5$ inches), cohesive 4-color token palette, and $\ge 25\%$ whitespace per slide.
-4. **Zero-Junk Workspace:** Keep temporary generation scripts in scratch directories; deliver only clean `.drawio`, `.png`, `.jpg`, and `.pptx` artifacts.
+### Gate 2: Editorial Layout Choreography
+- Never place identical layouts on consecutive slides; alternate across the 10 Editorial Archetypes (`01-editorial-cover` .. `10-closing-roadmap-cta`) on a `13.333" × 7.5"` 12-column grid (`0.65"` margins, `>= 28%` whitespace).
+- Write assertion-led headlines, limit cards to `<= 35` words, and use Vietnamese-safe fonts (`Be Vietnam Pro`, `Plus Jakarta Sans`, `Segoe UI`).
 
----
+### Gate 3: Native Diagrams & Proportional Media
+- Author `.drawio` XML (`whiteSpace=wrap;html=1;`, `>= 40px` horizontal / `>= 35px` vertical gutters) and export via `draw.io.exe -x -f png -o "<out>" "<in>"`, or render clean inline SVG explainers.
+- Fit all images proportionally via `min(max_w / iw, max_h / ih)` (Pillow verified `>= 800px`)—never stretch.
 
-### 2. Execution Pipeline (Stage-Gate)
+### Gate 4: Programmatic Deck Assembly
+- Use `python-pptx` (`clone_template_slide` + `add_pic_fit`) when cloning templates, or `PptxGenJS` / `python-pptx` grid helpers for bespoke decks (in `PptxGenJS`, omit `#` on hex colors and avoid 8-char alpha hex).
 
-```text
-[Source Docs / Codebase]
-        │
-        ▼
-[Gate 1: Content & Asset Audit] ── Extract team, problem, architecture, flows; check existing assets
-        │
-        ▼
-[Gate 2: Draw.io Synthesis]     ── Author .drawio XML -> Export PNG via draw.io.exe CLI
-        │
-        ▼
-[Gate 3: Visual Decor Sourcing] ── Fetch & verify high-res royalty-free images (Pillow check)
-        │
-        ▼
-[Gate 4: Deck Assembly (.pptx)] ── Build 16:9 slides with python-pptx -> Verify slide count & links
-```
-
-### Gate Exit Criteria
-- **Gate 1:** Verified outline (Cover, Team, Problem, Solution, Context, Architecture, Core Flows, Stack, Closing).
-- **Gate 2:** Every `.drawio` file exports with `ExitCode == 0` and non-zero `.png` output.
-- **Gate 3:** Every image opens cleanly via `PIL.Image.open()` with width $\ge 800\text{px}$.
-- **Gate 4:** Final `.pptx` saves cleanly and embeds all diagrams and decor without distortion.
-- **Loop-Back Rule:** If any gate fails (e.g., overlapping diagram labels, missing image, or aspect distortion), fix the source artifact and re-run that gate before proceeding.
-
----
-
-### 3. Domain Standards & Edge-Case Handling
-
-### Draw.io (`mxGraph`) Rules
-- Always set `whiteSpace=wrap;html=1;` and explicit `pageWidth`/`pageHeight` in `mxGraphModel`.
-- Space boxes with $\ge 40\text{px}$ horizontal and $\ge 35\text{px}$ vertical gutters to prevent orthogonal edge collisions.
-- On Windows, quote paths containing spaces when invoking `draw.io.exe -x -f png -o "<out>" "<in>"`.
-
-### Canva-Ready `.pptx` Rules
-- Use `MSO_SHAPE.ROUNDED_RECTANGLE` with subtle `adjustments[0] = 0.04` for modern cards.
-- Fit all images proportionally using `min(max_w / img_w, max_h / img_h)`—never stretch.
-- **Editorial HTML + SVG Diagram Mode (Alternative to `.drawio`):** Inspired by `tt-a1i/archify` and `cathrynlavery/diagram-design`, when delivering web-viewable architecture explainers, one-page interactive specs, or PR walkthroughs, generate **self-contained HTML + clean inline SVG** diagrams (for sequence diagrams, include validation/error branches only when the depicted flow contains them) with flat crisp strokes, explicit grid alignment, zero drop-shadow clutter, and zero default Mermaid slop.
-- **Degraded/Offline Fallback:** If external stock APIs rate-limit (HTTP 429) or Canva CLI/MCP is unavailable, reuse verified local project assets and deliver `.pptx` for 1-click Canva upload.
-
----
-
-### 4. Git Policy
-
-Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, standalone `git push`).
-
----
-
-### 5. Production Runbook
-
-1. Inspect `references/drawio-xml-and-pptx-patterns.md` for reusable XML & `python-pptx` helpers.
-2. Generate `.drawio` files in `<project_parent>/diagrams/` and export `.png` via `draw.io.exe`.
-3. Download or collect decor images into `<project_parent>/decor_images/`.
-4. Assemble `<project_parent>/<Project>_Presentation.pptx` and verify against `checklists/pre-flight-deck-audit.md`.
-
----
-
-### 6. Pre-Flight Verification Checklist
-
-- [ ] All `.drawio` files and exported `.png` images exist and render without overlapping labels.
-- [ ] All decor images are royalty-free and verified via Pillow.
-- [ ] `.pptx` uses 16:9 aspect ratio, consistent color tokens, and zero stretched images.
-- [ ] No temporary scratch scripts remain in the target project directory.
+### Gate 5: Mandatory Visual Render & Critique Loop
+1. Run `python scripts/inspect_pptx_template.py <deck.pptx> --audit` (`0` errors required).
+2. Run `python scripts/render_pptx_qa.py <deck.pptx> --out-dir <scratch_dir>` to export slide PNGs via PowerPoint/LibreOffice and stitch `contact_sheet.png`.
+3. Open `contact_sheet.png` with `read_file` to inspect alignment, contrast, whitespace, and Vietnamese text wrapping; execute 1–2 polish passes before delivery and purge scratch files from the project root.
 
 ## Common Rationalizations
 
 | Excuse | Rebuttal |
 | :--- | :--- |
-| "Describe the architecture in bullet slides." | Dense bullet walls lose clarity; synthesize into `.drawio` PNGs or inline SVG diagrams. |
-| "Stretch the screenshot slightly to fill the box." | Distorted aspect ratios ruin visual quality; fit via `min(max_w/img_w, max_h/img_h)`. |
+| "Build plain bullet slides from scratch instead of cloning the Canva `.pptx`." | Rebuilding from scratch destroys template art; use `inspect_pptx_template.py` + `clone_template_slide()`. |
+| "`python-pptx` saved with no exception, so the slides look great." | Code cannot see overlapping text, clipped Vietnamese accents, or cramped cards; always inspect `contact_sheet.png`. |
 
 ## Red Flags
 
-- `.drawio` exports failing or showing overlapping text/edges.
-- Temporary generation scripts left in the project directory.
+- Repeating the same bullet-list layout on consecutive slides or exceeding `35` words per card.
+- Skipping `inspect_pptx_template.py --audit` or delivering a deck without inspecting `contact_sheet.png`.
+- Leaving temporary scripts or PNG render folders inside the deliverable project directory.
 
 ## Verification
 
-- [ ] Run `checklists/pre-flight-deck-audit.md`; confirm all `.png` exports and `.pptx` slides open cleanly via Pillow/`python-pptx`.
-- [ ] Scenarios in [eval-cases.md](references/eval-cases.md) pass RED -> GREEN checks.
+- [ ] `inspect_pptx_template.py --audit` passes with `0` errors and `contact_sheet.png` is visually verified via `read_file`.
+- [ ] All 10 items in [pre-flight-deck-audit.md](checklists/pre-flight-deck-audit.md) and scenarios in [eval-cases.md](references/eval-cases.md) pass.
